@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:maos_solidarias/models/nivel_experiencia.dart';
 import '../../models/candidatura_de_servico.dart';
+import '../../services/servico_notificacoes.dart';
 import '../../theme/tema_do_app.dart';
 
 class ModalControleChamado extends StatefulWidget {
@@ -46,6 +47,14 @@ class _ModalControleChamadoState extends State<ModalControleChamado> {
   void initState() {
     super.initState();
     _stopwatch = Stopwatch()..start();
+
+    ServicoNotificacoes.instancia.adicionarNotificacao(
+      titulo: 'Execução de Serviço Iniciada ⏱️',
+      mensagem:
+          'A instituição iniciou o temporizador para o serviço "${widget.candidatura.servicoTitulo}".',
+      ehInstituicao: false,
+    );
+
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_encerrado) return;
 
@@ -89,6 +98,20 @@ class _ModalControleChamadoState extends State<ModalControleChamado> {
     final bool economizouUmaHora = (widget.horasEstimadas - horasTrabalhadas) >= 1.0;
     final double bonus = economizouUmaHora ? 5.0 : 0.0;
     final double totalPontos = pontosBase + bonus;
+
+    ServicoNotificacoes.instancia.adicionarNotificacao(
+      titulo: 'Trabalho Concluído & Pontos Credenciados! 🌟',
+      mensagem:
+          'Você concluiu o serviço "${widget.candidatura.servicoTitulo}" e acumulou +${totalPontos.toStringAsFixed(1)} pontos!',
+      ehInstituicao: false,
+    );
+
+    ServicoNotificacoes.instancia.adicionarNotificacao(
+      titulo: 'Serviço Finalizado',
+      mensagem:
+          'O serviço "${widget.candidatura.servicoTitulo}" executado por ${widget.candidatura.operarioNome} foi finalizado com sucesso.',
+      ehInstituicao: true,
+    );
 
     widget.onEncerrar(horasTrabalhadas, totalPontos);
     Navigator.of(context).pop();
@@ -195,13 +218,18 @@ class _ModalControleChamadoState extends State<ModalControleChamado> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Operário: ${c.operarioNome}',
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 13)),
                   Text('E-mail: ${c.operarioEmail}',
-                      style: const TextStyle(fontSize: 11, color: CoresApp.textoSecundario)),
-                  Text('Telefone: ${c.operarioTelefone}',
-                      style: const TextStyle(fontSize: 11, color: CoresApp.textoSecundario)),
+                      style: const TextStyle(
+                          fontSize: 11, color: CoresApp.textoSecundario)),
+                  if (c.operarioTelefone != 'Contato via plataforma')
+                    Text('Telefone: ${c.operarioTelefone}',
+                        style: const TextStyle(
+                            fontSize: 11, color: CoresApp.textoSecundario)),
                   Text('Nível: ${c.nivelExperiencia.texto}',
-                      style: const TextStyle(fontSize: 11, color: CoresApp.textoSecundario)),
+                      style: const TextStyle(
+                          fontSize: 11, color: CoresApp.textoSecundario)),
                 ],
               ),
             ),

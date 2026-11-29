@@ -12,7 +12,7 @@ import '../../services/gerenciador_sessao_usuario.dart';
 import '../../theme/tema_do_app.dart';
 import '../../widgets/titulo_secao.dart';
 import '../../widgets/card_servicos.dart';
-import '../shared/tela_notificacoes.dart';
+import '../../widgets/icone_sininho_notificacoes.dart';
 import 'instituicao_tela_novo_servico.dart';
 
 /// Tela inicial da instituição: botão de ação flutuante para criar um 'Novo Serviço',
@@ -286,15 +286,7 @@ class _InstituicaoTelaHomeState extends State<InstituicaoTelaHome> {
                   ],
                 ),
               ),
-              GestureDetector(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const TelaNotificacoes(ehInstituicao: true),
-                  ),
-                ),
-                child: const Icon(Icons.notifications_none_rounded,
-                    color: CoresApp.branco),
-              ),
+              const IconeSininhoNotificacoes(ehInstituicao: true),
             ],
           ),
           const SizedBox(height: 6),

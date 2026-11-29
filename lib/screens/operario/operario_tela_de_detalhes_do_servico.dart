@@ -3,6 +3,7 @@ import '../../models/candidatura_de_servico.dart';
 import '../../models/nivel_experiencia.dart';
 import '../../models/ordem_servico.dart';
 import '../../services/gerenciador_sessao_usuario.dart';
+import '../../services/servico_notificacoes.dart';
 import '../shared/tela_visualizacao_perfil_instituicao.dart';
 import '../../theme/tema_do_app.dart';
 import '../../widgets/selo_de_complexidade.dart';
@@ -97,6 +98,13 @@ class _OperarioTelaDeDetalhesDoServicoState
     setState(() => _enviando = false);
 
     if (sucesso) {
+      ServicoNotificacoes.instancia.adicionarNotificacao(
+        titulo: 'Nova Candidatura Recebida!',
+        mensagem:
+            'O operário ${operario.nome} enviou candidatura para "${widget.servico.titulo}".',
+        ehInstituicao: true,
+      );
+
       setState(() => _candidatado = true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -235,9 +243,10 @@ class _OperarioTelaDeDetalhesDoServicoState
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: (_candidatado || _enviando)
-                    ? null
-                    : _candidatar,
+                onPressed:
+                    (_candidatado || _enviando || s.status != StatusServico.aberto)
+                        ? null
+                        : _candidatar,
                 style: ElevatedButton.styleFrom(
                   disabledBackgroundColor: CoresApp.verdeSucesso,
                   disabledForegroundColor: CoresApp.branco,
@@ -252,9 +261,13 @@ class _OperarioTelaDeDetalhesDoServicoState
                         ),
                       )
                     : Text(
-                        _candidatado
-                            ? 'Candidatura enviada ✓'
-                            : 'Candidatar-se a este serviço',
+                        s.status == StatusServico.aceito
+                            ? 'Serviço em andamento ✓'
+                            : s.status == StatusServico.concluido
+                                ? 'Serviço concluído ✓'
+                                : _candidatado
+                                    ? 'Candidatura enviada ✓'
+                                    : 'Candidatar-se a este serviço',
                       ),
               ),
             ),

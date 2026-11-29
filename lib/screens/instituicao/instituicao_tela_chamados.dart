@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/candidatura_de_servico.dart';
 import '../../models/ordem_servico.dart';
 import '../../services/gerenciador_sessao_usuario.dart';
+import '../../services/servico_notificacoes.dart';
 import '../../theme/tema_do_app.dart';
 import '../../widgets/card_candidatura_de_operario.dart';
 import '../../widgets/modal_avaliar_operario.dart';
@@ -91,6 +92,16 @@ class _InstituicaoTelaChamadosState extends State<InstituicaoTelaChamados> {
     );
 
     if (sucesso) {
+      if (status == StatusCandidatura.aceita) {
+        final inst = GerenciadorSessaoUsuario.instancia.instituicaoAtual;
+        ServicoNotificacoes.instancia.adicionarNotificacao(
+          titulo: 'Candidatura Aceita! 🎉',
+          mensagem:
+              'A instituição ${inst.nome} aceitou você para o serviço "${a.servicoTitulo}".',
+          ehInstituicao: false,
+        );
+      }
+
       if (mounted) {
         setState(() => a.status = status);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -217,10 +228,14 @@ class _InstituicaoTelaChamadosState extends State<InstituicaoTelaChamados> {
 
                                     if (confirmar != true || !mounted) return;
 
+                                    final horasEstimadasReal = a.awsService != null
+                                        ? OrdemServico.fromAWS(a.awsService!).horasEstimadas
+                                        : 4.0;
+
                                     ModalControleChamado.exibir(
                                       context,
                                       candidatura: a,
-                                      horasEstimadas: 4.0,
+                                      horasEstimadas: horasEstimadasReal,
                                       onEncerrar: (horas, pontos) async {
                                         // Transiciona o status da candidatura e serviço na AWS para 'Concluído'
                                         await CandidaturaDeServico

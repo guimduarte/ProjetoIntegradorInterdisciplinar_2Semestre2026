@@ -11,6 +11,7 @@ import '../../models/amplify/Service.dart';
 import '../../models/nivel_experiencia.dart';
 import '../../models/ordem_servico.dart';
 import '../../services/gerenciador_sessao_usuario.dart';
+import '../../services/servico_notificacoes.dart';
 import '../../theme/tema_do_app.dart';
 import '../../widgets/selo_de_complexidade.dart';
 
@@ -242,7 +243,13 @@ class _InstituicaoTelaNovoServicoState
       final response = await Amplify.API.mutate(request: request).response;
 
       if (response.data != null) {
-        // Sucesso! Retorna 'true' para avisar a Home que um serviço foi criado
+        ServicoNotificacoes.instancia.adicionarNotificacao(
+          titulo: 'Novo Serviço Solidário Publicado 🛠️',
+          mensagem:
+              'A instituição ${instituicao.nome} publicou a vaga "${_tituloController.text.trim()}".',
+          ehInstituicao: false,
+        );
+
         if (mounted) Navigator.of(context).pop(true);
       }
     } on ApiException catch (e) {

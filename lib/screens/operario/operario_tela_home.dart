@@ -8,7 +8,7 @@ import '../../services/gerenciador_sessao_usuario.dart';
 import '../../theme/tema_do_app.dart';
 import '../../widgets/titulo_secao.dart';
 import '../../widgets/card_servicos.dart';
-import '../shared/tela_notificacoes.dart';
+import '../../widgets/icone_sininho_notificacoes.dart';
 import 'operario_tela_servicos.dart';
 import 'operario_tela_de_detalhes_do_servico.dart';
 
@@ -57,11 +57,41 @@ class _OperarioTelaHomeState extends State<OperarioTelaHome> {
 
     // 2. Busca as candidaturas do operário logado para saber onde ele já se candidatou
     Set<String> idsCandidatados = {};
-    if (operario.email.isNotEmpty) {
-      final candidaturas = await CandidaturaDeServico.buscarCandidaturasAWS(
-        operarioId: operario.email,
-      );
+    final idOperario =
+        operario.email.isNotEmpty ? operario.email : operario.nome;
+
+    if (idOperario.isNotEmpty) {
+      final candidaturas =
+          await CandidaturaDeServico.buscarCandidaturasDoOperarioAWS(idOperario);
       idsCandidatados = candidaturas.map((c) => c.servicoId).toSet();
+
+      // Recalcula o número exato de trabalhos concluídos na AWS para o banner "Seu impacto solidário"
+      final concluidosCount = candidaturas
+          .where((c) => c.status == StatusCandidatura.concluida)
+          .length;
+
+      if (concluidosCount != operario.servicosRealizados) {
+        final perfilAtualizado = PerfilOperario(
+          id: operario.id,
+          nome: operario.nome,
+          email: operario.email,
+          telefone: operario.telefone,
+          cpf: operario.cpf,
+          localizacao: operario.localizacao,
+          latitude: operario.latitude,
+          longitude: operario.longitude,
+          portfolioAnexado: operario.portfolioAnexado,
+          portfolioUrl: operario.portfolioUrl,
+          experienciasAnteriores: operario.experienciasAnteriores,
+          escopos: operario.escopos,
+          raioAtendimentoKm: operario.raioAtendimentoKm,
+          servicosRealizados: concluidosCount,
+          pontos: concluidosCount * 25 + 10,
+          avaliacaoMedia: operario.avaliacaoMedia,
+        );
+        GerenciadorSessaoUsuario.instancia
+            .definirOperarioLogado(perfilAtualizado);
+      }
     }
 
     if (!mounted) return;
@@ -228,40 +258,7 @@ class _OperarioTelaHomeState extends State<OperarioTelaHome> {
                     tooltip: 'Atualizar lista',
                   ),
                   const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const TelaNotificacoes(ehInstituicao: false),
-                      ),
-                    ),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        const Icon(Icons.notifications_none_rounded,
-                            color: CoresApp.branco),
-                        Positioned(
-                          right: -4,
-                          top: -4,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: CoresApp.amareloSolidario,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Text(
-                              '2',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: CoresApp.amareloEscuro,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const IconeSininhoNotificacoes(ehInstituicao: false),
                 ],
               ),
             ],

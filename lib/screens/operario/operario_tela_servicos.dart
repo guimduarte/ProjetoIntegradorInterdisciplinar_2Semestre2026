@@ -4,6 +4,7 @@ import '../../models/ordem_servico.dart';
 import '../../services/gerenciador_sessao_usuario.dart';
 import '../../theme/tema_do_app.dart';
 import '../../widgets/selo_de_complexidade.dart';
+import 'operario_tela_de_detalhes_do_servico.dart';
 
 /// Aba "Meus Serviços" do operário, separando chamados 'Aceitos'
 /// (em andamento) de 'Realizados' (com horas gastas e pontos
@@ -179,30 +180,41 @@ class _ListaDeServicos extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final s = servicos[index];
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: CoresApp.branco,
+        return Material(
+          color: CoresApp.branco,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: CoresApp.borda),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      s.titulo,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  SeloDeComplexidade(complexidade: s.complexidade),
-                ],
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => OperarioTelaDeDetalhesDoServico(servico: s),
+                ),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: CoresApp.borda),
               ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          s.titulo,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      SeloDeComplexidade(complexidade: s.complexidade),
+                    ],
+                  ),
               const SizedBox(height: 4),
               Text(
                 s.instituicaoNome,
@@ -248,9 +260,11 @@ class _ListaDeServicos extends StatelessWidget {
                 ),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
+  },
+);
   }
 
   Widget _textinhoStatus(IconData icone, String texto, {Color? cor}) {

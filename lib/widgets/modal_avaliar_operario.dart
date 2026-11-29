@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/candidatura_de_servico.dart';
 import '../services/gerenciador_sessao_usuario.dart';
 import '../services/servico_avaliacoes.dart';
+import '../services/servico_notificacoes.dart';
 import '../theme/tema_do_app.dart';
 
 /// Modal para a Instituição atribuir estrelas e registrar comentário
@@ -57,6 +58,13 @@ class _ModalAvaliarOperarioState extends State<ModalAvaliarOperario> {
     setState(() => _enviando = false);
 
     if (sucesso) {
+      ServicoNotificacoes.instancia.adicionarNotificacao(
+        titulo: 'Nova Avaliação Recebida! ⭐',
+        mensagem:
+            'A instituição ${instituicao.nome} avaliou seu desempenho com $_estrelas estrela(s).',
+        ehInstituicao: false,
+      );
+
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

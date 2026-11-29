@@ -3,6 +3,7 @@ import '../models/profissional.dart';
 import '../theme/tema_do_app.dart';
 import '../widgets/item_categoria.dart';
 import '../widgets/card_profissional.dart';
+import '../widgets/icone_sininho_notificacoes.dart';
 import 'tela_servicos.dart';
 
 /// Tela inicial: apresenta busca, indicador de impacto social,
@@ -57,35 +58,7 @@ class TelaPrincipal extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(Icons.notifications_none_rounded,
-                      color: CoresApp.branco),
-                  Positioned(
-                    right: -4,
-                    top: -4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: CoresApp.amareloSolidario,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        '3',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: CoresApp.amareloEscuro,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              const IconeSininhoNotificacoes(ehInstituicao: false),
             ],
           ),
           const SizedBox(height: 6),
