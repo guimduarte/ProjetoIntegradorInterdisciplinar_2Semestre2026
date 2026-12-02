@@ -59,7 +59,7 @@ class TelaAvaliacoes extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      media.toStringAsFixed(1),
+                      reviews.isEmpty ? '--' : media.toStringAsFixed(1),
                       style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.w800,
@@ -69,12 +69,14 @@ class TelaAvaliacoes extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(5, (i) {
-                        final filled = i < media.round();
+                        final filled = reviews.isNotEmpty && i < media.round();
                         return Icon(
                           filled
                               ? Icons.star_rounded
                               : Icons.star_border_rounded,
-                          color: CoresApp.amareloSolidario,
+                          color: filled
+                              ? CoresApp.amareloSolidario
+                              : CoresApp.borda,
                           size: 20,
                         );
                       }),

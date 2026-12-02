@@ -27,97 +27,103 @@ class _OperarioTelaBeneficiosState extends State<OperarioTelaBeneficios> {
 
   @override
   Widget build(BuildContext context) {
-    final operario = GerenciadorSessaoUsuario.instancia.operarioAtual;
-    final cupons = mockCupons
-        .where((c) => _filtro == null || c.categoria == _filtro)
-        .toList();
+    return ListenableBuilder(
+      listenable: GerenciadorSessaoUsuario.instancia,
+      builder: (context, _) {
+        final operario = GerenciadorSessaoUsuario.instancia.operarioAtual;
+        final saldoReal = operario.pontos;
+        final cupons = mockCupons
+            .where((c) => _filtro == null || c.categoria == _filtro)
+            .toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Carteira de Benefícios'),
-        automaticallyImplyLeading: false, // desativar a seta de voltar da topbar
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [CoresApp.azulConfianca, CoresApp.azulClaro],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Saldo disponível',
-                    style: TextStyle(color: Color(0xFFC7D3E6), fontSize: 12)),
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Carteira de Benefícios'),
+            automaticallyImplyLeading: false, // desativar a seta de voltar da topbar
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [CoresApp.azulConfianca, CoresApp.azulClaro],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$_saldo',
-                      style: const TextStyle(
-                        color: CoresApp.branco,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    const Text('Saldo disponível',
+                        style: TextStyle(color: Color(0xFFC7D3E6), fontSize: 12)),
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '$saldoReal',
+                          style: const TextStyle(
+                            color: CoresApp.branco,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 6, bottom: 6),
+                          child: Text('pontos',
+                              style:
+                                  TextStyle(color: Color(0xFFC7D3E6), fontSize: 13)),
+                        ),
+                      ],
                     ),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 6, bottom: 6),
-                      child: Text('pontos',
-                          style:
-                              TextStyle(color: Color(0xFFC7D3E6), fontSize: 13)),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${operario.servicosRealizados} serviços realizados · nível ${operario.nivelExperiencia.texto}',
+                      style:
+                          const TextStyle(color: Color(0xFFC7D3E6), fontSize: 11),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${operario.servicosRealizados} serviços realizados · nível ${operario.nivelExperiencia.texto}',
-                  style:
-                      const TextStyle(color: Color(0xFFC7D3E6), fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          const TituloSecao(titulo: 'Vitrine de cupons'),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 34,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: CategoriaRecompensa.values.length + 1,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                if (i == 0) {
-                  return _filterChip(
-                      'Todos', _filtro == null, () => setState(() => _filtro = null));
-                }
-                final cat = CategoriaRecompensa.values[i - 1];
-                return _filterChip(
-                    cat.texto, _filtro == cat, () => setState(() => _filtro = cat));
-              },
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...cupons.map(
-            (c) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: CardCupom(
-                cupom: c,
-                saldoPontos: _saldo,
-                aoResgatar: () => _resgatar(c),
               ),
-            ),
+              const SizedBox(height: 20),
+              const TituloSecao(titulo: 'Vitrine de cupons'),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 34,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: CategoriaRecompensa.values.length + 1,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    if (i == 0) {
+                      return _filterChip(
+                          'Todos', _filtro == null, () => setState(() => _filtro = null));
+                    }
+                    final cat = CategoriaRecompensa.values[i - 1];
+                    return _filterChip(
+                        cat.texto, _filtro == cat, () => setState(() => _filtro = cat));
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...cupons.map(
+                (c) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: CardCupom(
+                    cupom: c,
+                    saldoPontos: saldoReal,
+                    aoResgatar: () => _resgatar(c, saldoReal),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -137,7 +143,7 @@ class _OperarioTelaBeneficiosState extends State<OperarioTelaBeneficios> {
     );
   }
 
-  void _resgatar(Cupom c) {
+  void _resgatar(Cupom c, int saldoAtual) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -149,7 +155,6 @@ class _OperarioTelaBeneficiosState extends State<OperarioTelaBeneficios> {
               child: const Text('Cancelar')),
           ElevatedButton(
             onPressed: () {
-              setState(() => _saldo -= c.custoPontos);
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(

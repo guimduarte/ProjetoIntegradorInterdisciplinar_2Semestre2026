@@ -209,6 +209,7 @@ class _OperarioCadastroFormularioState
   final _cpfController = TextEditingController();
   final _localizacaoController = TextEditingController();
   final _senhaController = TextEditingController();
+  final _confirmarSenhaController = TextEditingController();
 
   // Parte 2 — Perfil profissional e Portfólio
   PlatformFile? _arquivoPortfolioSelecionado;
@@ -225,6 +226,7 @@ class _OperarioCadastroFormularioState
     _cpfController.dispose();
     _localizacaoController.dispose();
     _senhaController.dispose();
+    _confirmarSenhaController.dispose();
     _experienciasController.dispose();
     super.dispose();
   }
@@ -515,6 +517,24 @@ class _OperarioCadastroFormularioState
             hintText: 'Ex: Senha@123 (A-z, 0-9, símbolos)',
           ),
           validator: ValidadoresCamposCadastro.senha,
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _confirmarSenhaController,
+          obscureText: true,
+          decoration: const InputDecoration(
+            labelText: 'Confirmar senha',
+            hintText: 'Repita a senha digitada acima',
+          ),
+          validator: (v) {
+            if (v == null || v.isEmpty) {
+              return 'Confirme a sua senha.';
+            }
+            if (v != _senhaController.text) {
+              return 'As senhas não coincidem.';
+            }
+            return null;
+          },
         ),
       ],
     );

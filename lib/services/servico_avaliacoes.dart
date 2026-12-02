@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'servico_autenticacao.dart';
 
 /// Item de avaliação recebido por um usuário (Operário ou Instituição).
 class AvaliacaoItem {
@@ -86,10 +85,10 @@ class ServicoAvaliacoes extends ChangeNotifier {
     return _avaliacoesPorEmail[emailOperario.trim()] ?? [];
   }
 
-  /// Calcula a nota média ponderada do operário (padrão 5.0 se ainda não avaliado)
+  /// Calcula a nota média ponderada do operário (padrão 0.0 se ainda não avaliado)
   double calcularMediaOperario(String emailOperario) {
     final lista = obterAvaliacoesDoOperario(emailOperario);
-    if (lista.isEmpty) return 5.0;
+    if (lista.isEmpty) return 0.0;
     final somaEstrelas = lista.fold<int>(0, (total, a) => total + a.estrelas);
     return somaEstrelas / lista.length;
   }

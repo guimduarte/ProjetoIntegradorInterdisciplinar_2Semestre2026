@@ -100,7 +100,7 @@ class _ModalControleChamadoState extends State<ModalControleChamado> {
     final double totalPontos = pontosBase + bonus;
 
     ServicoNotificacoes.instancia.adicionarNotificacao(
-      titulo: 'Trabalho Concluído & Pontos Credenciados! 🌟',
+      titulo: 'Trabalho Concluído & Pontos Credenciados!',
       mensagem:
           'Você concluiu o serviço "${widget.candidatura.servicoTitulo}" e acumulou +${totalPontos.toStringAsFixed(1)} pontos!',
       ehInstituicao: false,
@@ -124,7 +124,7 @@ class _ModalControleChamadoState extends State<ModalControleChamado> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(motivoLimite ? 'Limite de Tempo Atingido! ⏰' : 'Serviço Concluído! 🎉'),
+        title: Text(motivoLimite ? 'Limite de Tempo Atingido!' : 'Serviço Concluído!'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

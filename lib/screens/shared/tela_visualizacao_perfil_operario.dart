@@ -272,15 +272,24 @@ class _TelaVisualizacaoPerfilOperarioState
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.star_rounded,
-                      size: 16, color: CoresApp.amareloSolidario),
+                  Icon(
+                    Icons.star_rounded,
+                    size: 16,
+                    color: mediaCalculada > 0.0
+                        ? CoresApp.amareloSolidario
+                        : CoresApp.borda,
+                  ),
                   const SizedBox(width: 2),
                   Text(
-                    mediaCalculada.toStringAsFixed(1),
-                    style: const TextStyle(
+                    mediaCalculada > 0.0
+                        ? mediaCalculada.toStringAsFixed(1)
+                        : 'Sem nota',
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: CoresApp.textoPrimario,
+                      color: mediaCalculada > 0.0
+                          ? CoresApp.textoPrimario
+                          : CoresApp.textoSecundario,
                     ),
                   ),
                 ],
